@@ -1,48 +1,88 @@
 # Dilden Dile: Türk Masalları Derlemesi
 
-Medipol Üniversitesi, Görsel İletişim Tasarımı, **Programlamaya Giriş** dersi vize projesi.
+Medipol Üniversitesi, Görsel İletişim Tasarımı, **Programlamaya Giriş** dersi final projesi.
 
 **Hazırlayan:** Rojin Esma Bacni
-**Video sunumu (YouTube):** https://youtu.be/Gs1zI0n4LDw
+**Canlı sayfa:** https://rojinbacni1.github.io/Turk-Masallari/
+**Metin analizi (Google Colab):** [masallarin_dili.ipynb](https://colab.research.google.com/github/rojinbacni1/Turk-Masallari/blob/main/masallarin_dili.ipynb)
+**Final videosu:** (eklenecek)
+**Vize videosu:** https://youtu.be/Gs1zI0n4LDw
 
 ## Proje nedir?
 
-Türk halk anlatı geleneğinden seçilmiş **8 masalın** bir arada okunabildiği bir web sayfasıdır. Sayfa, HTML, CSS ve JavaScript ile sıfırdan tasarlanmıştır; hazır şablon kullanılmamıştır. Amaç, masalları süslemeden çok **okumaya hizmet eden** bir arayüzle sunmaktır.
+Türk halk anlatı geleneğinden seçilmiş **8 masalın** okunabildiği bir web sitesi. Vizede amaç masalları rahat okutmaktı. Finalde site okura bir adım daha attırıyor: masalın **dilini**, **eski kelimelerini** ve **kültürdeki yerini** de gösteriyor.
 
-## Sayfa nasıl açılır?
+## Finalde ne eklendi, neden?
 
-1. Bu depodaki **üç dosyayı** (`index.html`, `style.css`, `script.js`) aynı klasöre indirin.
-2. `index.html` dosyasına çift tıklayın, sayfa tarayıcıda açılır.
+| Ekleme | Nereden geliyor? | Okura ne kazandırıyor? |
+|---|---|---|
+| **Masalların Dili** sayfası | Google Colab'deki metin analizi | Sekiz masalın ortak dünyasını tek bakışta gösterir |
+| **Bu masalın dili** (her masalın altında) | Aynı analiz | Kelime portresi, anahtar kelimeler ve dili en yakın masal önerisi |
+| **Tıklanabilir eski kelimeler** | Vikisözlük API | *Kalbur, nalbant, derviş* gibi kelimelerin anlamı masaldan çıkmadan açılır |
+| **Masalın ardında** | Vikipedi API | Kahramanın kültürdeki yerini anlatır |
+| Telefon düzeni ve canlı yayın | GitHub Pages | Vizede telefonda açılamayan sayfa artık bir bağlantıyla açılır |
 
-İnternet bağlantısı gerekmez; harici yazı tipi, kütüphane ya da görsel dosyası kullanılmamıştır.
+## Parçalar birbirine nasıl bağlı?
 
-## Dosya yapısı
+```
+masallar.js ──► Google Colab notebook'u ──► analiz.js + bulutlar/ ──► web sitesi
+ (metinler)      (Python ile analiz)          (sonuçlar)                   │
+     └────────────────────────────────────────────────────────────────────►│
+                                    Vikisözlük ve Vikipedi API ◄──────────►│
+```
+
+Eski kelimeleri Colab'deki analiz bulur, site onları tıklanabilir yapar, anlamlarını API getirir.
+
+## Metin analizi
+
+Notebook: `masallarin_dili.ipynb`. Kullanılan kütüphaneler: pandas, NLTK, simplemma, scikit-learn, matplotlib, seaborn, plotly, wordcloud, Pillow.
+
+1. **Temizleme ve kök bulma:** *devin, devi, devmiş* tek kelime (*dev*) sayılır.
+2. **Kelime sıklığı:** en çok geçen kelime *dev* (39), en yaygınlardan biri *padişah* (24 kez, 5 masalda).
+3. **Anahtar kelime çıkarımı:** TF-IDF.
+4. **Karşılaştırma:** kosinüs benzerliği, motif haritası, -miş'li anlatım oranı, kelime çeşitliliği.
+5. **Görselleştirme:** grafikler, ısı haritaları, etkileşimli grafik ve her masalın kendi simgesi biçiminde kelime bulutu.
+
+Sonuçlar bu derlemedeki sekiz kısa metin için geçerlidir, bütün Türk masalları için genelleme değildir.
+
+## API entegrasyonu
+
+**Hangi API?** Vikisözlük ve Vikipedi'nin kullandığı **MediaWiki API**. Ücretsizdir, üyelik ya da anahtar istemez, Türkçe içerik verir ve başka sitelerden gelen isteklere izin verir.
+
+**Nasıl çalışıyor?** (`api.js`)
+
+1. Okur bir kelimeye tıklar.
+2. JavaScript `fetch` ile API'ye sorar: `https://tr.wiktionary.org/w/api.php?action=query&prop=extracts&titles=kalbur&format=json&origin=*`
+3. API, maddeyi JSON olarak gönderir.
+4. Kod uzun maddeden yalnızca Türkçe anlam satırlarını ayıklar.
+5. Anlam, sitenin parşömen fişinde kaynak bağlantısıyla görünür.
+
+İnternet yoksa masallar okunmaya devam eder, yalnızca bu bölümlerde kısa bir uyarı çıkar.
+
+## Dosyalar
 
 | Dosya | Görevi |
 |---|---|
-| `index.html` | Sayfanın iskeleti: başlık, masal kapakları, okuma bölümü |
-| `style.css` | Renkler, yazı, düzen ve telefon uyumu (duyarlı tasarım) |
-| `script.js` | Masalların verisi ve sayfadaki tüm işlevler |
-
-## Sayfadaki işlevler (JavaScript)
-
-- **Masal seçme:** Kapağa tıklayınca masal okuma sayfasında açılır.
-- **Tür süzgeci:** Masal, Mizah, Destan, Halk hikâyesi gruplarına göre kapakları süzer.
-- **Bir masal seç bana:** Rastgele bir masal açar.
-- **Kitaplığım:** Devam ettiklerim, Bitirdiklerim ve Favorilerim ayrı sayfalarda, ilerleme çubuğuyla gösterilir. Veriler tarayıcıda (`localStorage`) saklanır. İlk açılışta sayfa boş görünmesin diye birkaç örnek kayıt vardır.
-- **Okuma ilerlemesi:** Sayfa kaydırıldıkça okunma yüzdesi artar, sona gelince masal "Bitirdiklerim"e geçer. "Okudum" ve "Favorilere ekle" düğmeleri de vardır.
-- **Okuma ayarları:** Yazı boyutunu büyütme ve küçültme, gece modu (seçim hatırlanır).
-- **Gezinme:** Önceki ve sonraki masal düğmeleri, klavyede sağ ve sol ok tuşları, ana sayfaya dönüş.
-- **Dinle:** Tarayıcının Türkçe sesiyle masalı sesli okutur (cihazda Türkçe ses yüklüyse çalışır).
-- **Okuma süresi:** Metindeki kelime sayısına göre tahmini süre gösterir.
+| `index.html` | Sayfanın iskeleti |
+| `style.css` | Renkler, yazı, düzen ve telefon uyumu |
+| `script.js` | Sayfanın işlevleri |
+| `api.js` | Vikisözlük ve Vikipedi bağlantısı |
+| `masallar.js` | Masal metinleri ve kaynakları |
+| `analiz.js` | Colab'in ürettiği analiz sonuçları |
+| `bulutlar/` | Colab'in ürettiği kelime bulutları |
+| `gorseller/` | Masal kapakları |
+| `masallarin_dili.ipynb` | Metin analizi notebook'u |
 
 ## Tasarım kararları
 
-- **Renkler:** Derin bordo zemin, altın ve krem vurgular, siyah ve koyu petrol mavisi kapaklar. Kilim, tezhip ve çini sanatındaki renkleri çağrıştırdığı için seçildi. Masal metni açık krem bir sayfa üzerinde koyu kahve yazıyla verildi, böylece okunabilirlik (karşıtlık) yüksek kalır.
-- **Yazı tipleri:** Masal metni ve başlıklar için kitap havası veren serif yazı tipleri (Georgia, Palatino), düğmeler için Segoe UI. İnternetsiz çalışması için yalnızca sistem yazı tipleri kullanıldı.
-- **Süsler:** Kilim şeridi ve lale motifi kodla (SVG ve CSS) çizildi.
-- **Duyarlı tasarım:** Kapaklar bilgisayarda 4'lü, telefonda 2'li sıralanır.
-- **Kolay gezinme:** Tüm masallar ana sayfada tek bakışta görünür.
+- **Renkler:** Bordo zemin, altın ve krem vurgular, siyah ve petrol mavisi. Grafikler ve kelime bulutları da bu paletle çizildi.
+- **Motif kilimi:** Motif tablosu bilerek hazır bir ısı haritası gibi değil, sitenin kilim şeridindeki baklava biçimiyle tasarlandı.
+- **Simge biçimli bulutlar:** Tepegöz'ün gözü, Zümrüdüanka'nın kanatları, Tahir ile Zühre'nin iki gülü. Şekiller hazır görsel değil, koddan çizildi.
+- **Okuma önce gelir:** Eski kelimeler yalnızca ilk geçtikleri yerde ince noktalı çizgiyle işaretlenir. Analiz ve bilgi bölümleri masal bittikten sonra gelir.
+
+## Vizeden gelen işlevler
+
+Tür süzgeci, rastgele masal, kitaplık (devam ettiklerim, bitirdiklerim, favorilerim), okuma ilerlemesi, yazı boyutu, gece modu, sesli okuma, okuma süresi, klavye okları. Veriler tarayıcıda (`localStorage`) saklanır. İlk açılışta kitaplık boş görünmesin diye birkaç örnek kayıt vardır.
 
 ## Masallar ve kaynaklar
 
@@ -57,8 +97,10 @@ Masallar aşağıdaki kaynaklara dayanılarak **kendi cümlelerimizle yeniden ya
 7. **Altın Saçlı Kız:** "Altın Saçlı Kız Masalı", Masal Oku, https://www.masaloku.net/altin-sacli-kiz-masali/ (erişim: 2 Kasım 2026)
 8. **Karagöz ile Hacivat:** "Perde Gazeli", "Bayramlaşma Bayramı", "Kolay Şiir", Masal Oku, https://www.masaloku.net/kategori/karagoz-ve-hacivat/ (erişim: 2 Kasım 2026)
 
+**API kaynakları:** Vikisözlük ve Vikipedi içerikleri CC BY-SA lisanslıdır, her alıntının altında bağlantısı bulunur.
+
 ## Yapay zekâ kullanımı
 
-- **Kod:** Sayfanın HTML, CSS ve JavaScript kodunun yazımında Claude (Anthropic) yardımından yararlanıldı; kodun işleyişi tarafımdan açıklanabilmektedir.
-- **Masal metinleri:** Yukarıdaki kaynaklardaki hikâyeler Claude yardımıyla yeniden yazıldı.
-- **Görseller:** Masal kapak görselleri yapay zekâ ile üretildi. Kullanılan araç, istemler (prompt) ve görsellerin sayfadaki yerleri raporda yer almaktadır.
+- **Kod:** Web sayfasının ve Colab notebook'unun kodu Claude (Anthropic) yardımıyla yazıldı.
+- **Masal metinleri:** Kaynaklardaki hikâyeler Claude yardımıyla yeniden yazıldı.
+- **Görseller:** Masal kapakları yapay zekâ ile üretildi. Kelime bulutları yapay zekâ görseli değildir, Python koduyla çizilir.
