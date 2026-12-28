@@ -5,7 +5,7 @@ Medipol Üniversitesi, Görsel İletişim Tasarımı, **Programlamaya Giriş** d
 **Hazırlayan:** Rojin Esma Bacni
 **Canlı sayfa:** https://rojinbacni1.github.io/Turk-Masallari/
 **Metin analizi (Google Colab):** [masallarin_dili.ipynb](https://colab.research.google.com/github/rojinbacni1/Turk-Masallari/blob/main/masallarin_dili.ipynb)
-**Final videosu:** (eklenecek)
+**Final videosu:** https://youtu.be/9mA9SuWupec
 **Vize videosu:** https://youtu.be/Gs1zI0n4LDw
 
 ## Proje nedir?
